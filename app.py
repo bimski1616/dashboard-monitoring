@@ -103,7 +103,7 @@ def get_final_data(file_obj, is_csv=True):
         'Code Uniq 3': 'PO_Line', 'Project Code': 'Project Code', 'Status PO': 'Status PO',
         'Operator': 'Operator', 'RPM': 'RPM', 'Work Category': 'Work Category',
         'PO Value (Revenue Value)': 'PO Value', 'Total Invoiced': 'Invoice',
-        'Years & Month Produktivity Team (REV)': 'Month_REV'
+        'Years & Month Produktivity Team (REV)': 'Month_REV', 'Region': 'Region'
     }
     actual_cols = df.columns.tolist()
     final_mapping = {}
@@ -253,7 +253,7 @@ if uploaded_file is not None:
             
             # TARGET BAR + ANGKA (FORMAT M)
             fig1.add_trace(go.Bar(
-                x=df_agg['RPM'], y=df_agg['Target'], name='Target', marker_color='#9BAABB', offsetgroup=2,
+                x=df_agg['RPM'], y=df_agg['Target'], name='Target Achievement', marker_color='#9BAABB', offsetgroup=2,
                 text=df_agg['Target'].apply(lambda x: f"{x/1_000_000_000:.1f}M"),
                 textposition='auto',
                 textfont=dict(size=10)
@@ -343,7 +343,7 @@ if uploaded_file is not None:
             
             # TARGET BAR + ANGKA (FORMAT M)
             fig_inv1.add_trace(go.Bar(
-                x=df_inv['RPM'], y=df_inv['Target'], name='Target', marker_color='#9BAABB', offsetgroup=2,
+                x=df_inv['RPM'], y=df_inv['Target'], name='Target Invoice', marker_color='#9BAABB', offsetgroup=2,
                 text=df_inv['Target'].apply(lambda x: f"{x/1_000_000_000:.1f}M"),
                 textposition='auto',
                 textfont=dict(size=10)
@@ -408,9 +408,14 @@ if uploaded_file is not None:
         st.divider()
         c3, c4 = st.columns(2)
         with c3:
-            st.subheader("Chart 3: Work Category Distribution")
-            df_cat = df_display.groupby('Work Category').size().reset_index(name='Total')
-            fig3 = px.pie(df_cat, values='Total', names='Work Category', hole=0.4)
+            st.subheader("Chart 3: Operator Distribution")
+            df_cat = df_display.groupby('Operator').size().reset_index(name='Total')
+            fig3 = px.pie(df_cat, values='Total', names='Operator', hole=0.4)
+            fig3.update_traces(
+                textinfo='value+percent', # Nampilin angka asli & persentase
+                texttemplate='%{value} <br>(%{percent})', # Format: Angka (Persen)
+                textfont_size=12
+            )
             fig3.update_layout(height=350, paper_bgcolor='rgba(0,0,0,0)')
             st.plotly_chart(fig3, use_container_width=True)
 
@@ -424,4 +429,4 @@ if uploaded_file is not None:
     except Exception as e:
         st.error(f"Error: {e}")
 else:
-    st.info("☝️ Upload salah satu file bro untuk memulai!")
+    st.info("☝️ Upload salah satu file untuk memulai!")
